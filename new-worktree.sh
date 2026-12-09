@@ -56,11 +56,29 @@ branch=$(printf '%s' "$branch" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
 # feature/foo -> feature-foo, so every checkout is a direct child of the container.
 slug=$(printf '%s' "$branch" | tr '/' '-')
 path="$container/$slug"
-[ ! -e "$path" ] || fail "$path already exists."
+
+error_message() {
+  msg=$(printf '%s' "$1" | jq -r '.error.message // empty' 2>/dev/null || true)
+  printf '%s' "${msg:-$1}"
+}
+
+# If the branch is already checked out in a worktree, open that one instead.
+existing=$(git -C "$container" worktree list --porcelain | awk -v ref="refs/heads/$branch" '
+  /^worktree / { path = substr($0, 10) }
+  /^branch /   { if (substr($0, 8) == ref) { print path; exit } }')
+if [ -n "$existing" ]; then
+  printf 'Opening existing worktree %s ...\n' "$existing"
+  if ! out=$("$herdr" worktree open --workspace "$ws_id" --path "$existing" \
+    --focus 2>&1); then
+    fail "Open failed: $(error_message "$out")"
+  fi
+  exit 0
+fi
+
+[ ! -e "$path" ] || fail "$path already exists and does not have $branch checked out."
 
 printf 'Creating %s ...\n' "$path"
 if ! out=$("$herdr" worktree create --workspace "$ws_id" --branch "$branch" \
   --path "$path" --focus 2>&1); then
-  msg=$(printf '%s' "$out" | jq -r '.error.message // empty' 2>/dev/null || true)
-  fail "Create failed: ${msg:-$out}"
+  fail "Create failed: $(error_message "$out")"
 fi

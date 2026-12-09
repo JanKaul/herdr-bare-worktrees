@@ -54,14 +54,17 @@ Open a Herdr workspace on the repo container (`myrepo/`). Trigger the action
 from that workspace or from any of its worktree workspaces, type a branch
 name, and press Enter.
 
-- An existing local branch is checked out; otherwise the branch is created from
-  the container's `HEAD`.
+- If the branch is already checked out in a worktree, that worktree is opened
+  (or focused, when it is already open) instead of creating a new one.
+- An existing local branch without a worktree is checked out; otherwise the
+  branch is created from the container's `HEAD`.
 - Slashes in branch names become dashes in the directory name
   (`feature/foo` -> `myrepo/feature-foo`).
 - The new worktree is grouped with the container workspace and focused.
 
-The action refuses to run outside a `.bare` layout, and asks you to open the
-container workspace first when it cannot find one.
+The action refuses to run outside a `.bare` layout, asks you to open the
+container workspace first when it cannot find one, and refuses when the target
+folder exists without the branch checked out.
 
 ## License
 

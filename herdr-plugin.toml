@@ -1,6 +1,6 @@
 id = "bare-worktrees"
 name = "Bare repo worktrees"
-version = "0.1.0"
+version = "0.2.0"
 min_herdr_version = "0.8.2"
 description = "Create worktrees next to .bare in bare-repo layouts"
 platforms = ["linux", "macos"]
