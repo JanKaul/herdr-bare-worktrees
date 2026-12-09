@@ -62,3 +62,7 @@ name, and press Enter.
 
 The action refuses to run outside a `.bare` layout, and asks you to open the
 container workspace first when it cannot find one.
+
+## License
+
+MIT
